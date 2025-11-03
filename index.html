@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quinceañera - Tatiana Gómez</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #8B0000 0%, #DC143C 50%, #8B0000 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .login-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 215, 0, 0.9);
+            color: #8B0000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        .login-btn:hover {
+            background: rgba(255, 215, 0, 1);
+            transform: scale(1.05);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #8B0000, #DC143C);
+            padding: 40px;
+            border-radius: 15px;
+            border: 3px solid gold;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-content h2 {
+            color: gold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid gold;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+        }
+
+        .modal-content button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .btn-login {
+            background: gold;
+            color: #8B0000;
+        }
+
+        .btn-login:hover {
+            background: #FFD700;
+            transform: scale(1.02);
+        }
+
+        .btn-close {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .btn-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            background: linear-gradient(to bottom, #8B0000 0%, #A52A2A 100%);
+            border: 5px solid gold;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '🦋';
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 30px;
+            opacity: 0.6;
+        }
+
+        .container::after {
+            content: '🦋';
+            position: absolute;
+            bottom: 20px;
+            left: 30px;
+            font-size: 30px;
+            opacity: 0.6;
+        }
+
+        .tiara {
+            text-align: center;
+            font-size: 60px;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 10px gold);
+        }
+
+        h1 {
+            text-align: center;
+            color: gold;
+            font-size: 48px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            font-style: italic;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #FFE4B5;
+            font-size: 18px;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        .name {
+            text-align: center;
+            color: white;
+            font-size: 36px;
+            margin-bottom: 30px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .details {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid gold;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .detail-item {
+            color: white;
+            font-size: 18px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .detail-item strong {
+            color: gold;
+            font-size: 20px;
+        }
+
+        .special-detail {
+            text-align: center;
+            color: #FFD700;
+            font-size: 20px;
+            margin: 20px 0;
+            font-style: italic;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .form-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .form-section h3 {
+            color: #8B0000;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #8B0000;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #DC143C;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: gold;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #DC143C, #8B0000);
+            color: white;
+            border: 2px solid gold;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #8B0000, #DC143C);
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .roses {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.3;
+        }
+
+        .rose-1 { top: 10%; left: 5%; }
+        .rose-2 { top: 30%; right: 5%; }
+        .rose-3 { bottom: 15%; left: 8%; }
+        .rose-4 { bottom: 25%; right: 8%; }
+
+        .success-message {
+            display: none;
+            background: #4CAF50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .admin-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .admin-panel h2 {
+            color: #8B0000;
+            margin-bottom: 20px;
+        }
+
+        .guest-list {
+            margin-top: 20px;
+        }
+
+        .guest-item {
+            background: #f5f5f5;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid gold;
+        }
+
+        .guest-item strong {
+            color: #8B0000;
+        }
+
+        .logout-btn {
+            background: #DC143C;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 36px;
+            }
+            .name {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="login-btn" onclick="openLoginModal()">Admin Login</button>
+
+    <div class="roses rose-1">🌹</div>
+    <div class="roses rose-2">🌹</div>
+    <div class="roses rose-3">🌹</div>
+    <div class="roses rose-4">🌹</div>
+
+    <div id="mainContent" class="container">
+        <div class="tiara">👑</div>
+        <h1>Quinceañera</h1>
+        <p class="subtitle">CELEBRACIÓN HONRANDO</p>
+        <p class="name">Tatiana Gómez</p>
+
+        <div class="details">
+            <div class="detail-item">
+                <strong>📅 Fecha:</strong><br>
+                Viernes, 7 de Noviembre
+            </div>
+            <div class="detail-item">
+                <strong>🕖 Hora:</strong><br>
+                7:00 PM
+            </div>
+            <div class="detail-item">
+                <strong>📍 Ubicación:</strong><br>
+                Carrera 9c #27f-30<br>
+                Barrio Tacaloa
+            </div>
+        </div>
+
+        <p class="special-detail">✨ Lluvia de Sobres ✨</p>
+
+        <div class="form-section">
+            <h3>Confirma tu Asistencia</h3>
+            <form id="rsvpForm">
+                <div class="form-group">
+                    <label for="guestName">Nombre Completo:</label>
+                    <input type="text" id="guestName" required placeholder="Ingresa tu nombre">
+                </div>
+                <div class="form-group">
+                    <label for="guestContact">WhatsApp o Email:</label>
+                    <input type="text" id="guestContact" required placeholder="Ingresa tu WhatsApp o email">
+                </div>
+                <button type="submit" class="submit-btn">Confirmar Asistencia</button>
+            </form>
+            <div id="successMessage" class="success-message">
+                ¡Gracias por confirmar tu asistencia! Nos vemos en la fiesta 🎉
+            </div>
+        </div>
+    </div>
+
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h2>🔐 Acceso Administrativo</h2>
+            <input type="text" id="username" placeholder="Usuario">
+            <input type="password" id="password" placeholder="Contraseña">
+            <button class="btn-login" onclick="login()">Ingresar</button>
+            <button class="btn-close" onclick="closeLoginModal()">Cerrar</button>
+            <p id="loginError" style="color: white; margin-top: 10px; text-align: center;"></p>
+        </div>
+    </div>
+
+    <div id="adminModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="admin-panel">
+                <h2>Panel de Administración - Lista de Invitados</h2>
+                <p style="color: #666; margin-bottom: 20px;">Total de confirmaciones: <strong id="guestCount">0</strong></p>
+                <div id="guestList" class="guest-list"></div>
+                <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let guests = [];
+        let isLoggedIn = false;
+
+        async function loadGuests() {
+            try {
+                const result = await window.storage.list('guest:');
+                if (result && result.keys) {
+                    guests = [];
+                    for (const key of result.keys) {
+                        try {
+                            const guestData = await window.storage.get(key);
+                            if (guestData && guestData.value) {
+                                guests.push(JSON.parse(guestData.value));
+                            }
+                        } catch (e) {
+                            console.error('Error loading guest:', e);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.log('No guests found or error loading:', error);
+                guests = [];
+            }
+        }
+
+        document.getElementById('rsvpForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('guestName').value.trim();
+            const contact = document.getElementById('guestContact').value.trim();
+            
+            if (name && contact) {
+                const guest = {
+                    name: name,
+                    contact: contact,
+                    timestamp: new Date().toLocaleString('es-CO')
+                };
+                
+                try {
+                    const guestId = 'guest:' + Date.now();
+                    const result = await window.storage.set(guestId, JSON.stringify(guest));
+                    
+                    if (result) {
+                        guests.push(guest);
+                        document.getElementById('rsvpForm').reset();
+                        const successMsg = document.getElementById('successMessage');
+                        successMsg.style.display = 'block';
+                        
+                        setTimeout(() => {
+                            successMsg.style.display = 'none';
+                        }, 5000);
+                    } else {
+                        alert('Error al guardar. Por favor intenta nuevamente.');
+                    }
+                } catch (error) {
+                    console.error('Error saving guest:', error);
+                    alert('Error al guardar. Por favor intenta nuevamente.');
+                }
+            }
+        });
+
+        function openLoginModal() {
+            document.getElementById('loginModal').style.display = 'flex';
+            document.getElementById('loginError').textContent = '';
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('loginError').textContent = '';
+        }
+
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === 'admin' && password === 'admin') {
+                isLoggedIn = true;
+                closeLoginModal();
+                await loadGuests();
+                showAdminPanel();
+            } else {
+                document.getElementById('loginError').textContent = '❌ Usuario o contraseña incorrectos';
+            }
+        }
+
+        function showAdminPanel() {
+            const guestList = document.getElementById('guestList');
+            const guestCount = document.getElementById('guestCount');
+            
+            guestCount.textContent = guests.length;
+            
+            if (guests.length === 0) {
+                guestList.innerHTML = '<p style="text-align: center; color: #666;">No hay invitados confirmados aún.</p>';
+            } else {
+                guestList.innerHTML = guests.map((guest, index) => `
+                    <div class="guest-item">
+                        <strong>Invitado #${index + 1}</strong><br>
+                        <strong>Nombre:</strong> ${guest.name}<br>
+                        <strong>Contacto:</strong> ${guest.contact}<br>
+                        <strong>Confirmado:</strong> ${guest.timestamp}
+                    </div>
+                `).join('');
+            }
+            
+            document.getElementById('adminModal').style.display = 'flex';
+        }
+
+        function logout() {
+            isLoggedIn = false;
+            document.getElementById('adminModal').style.display = 'none';
+        }
+
+        loadGuests();
+    </script>
+</body>
+</html>
