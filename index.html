@@ -264,6 +264,11 @@
             box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
         }
 
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .roses {
             position: absolute;
             font-size: 40px;
@@ -278,6 +283,17 @@
         .success-message {
             display: none;
             background: #4CAF50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .error-message {
+            display: none;
+            background: #f44336;
             color: white;
             padding: 15px;
             border-radius: 8px;
@@ -325,6 +341,43 @@
             margin-top: 20px;
         }
 
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        .setup-instructions {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .setup-instructions h3 {
+            color: #8B0000;
+            margin-bottom: 15px;
+        }
+
+        .setup-instructions ol {
+            margin-left: 20px;
+            color: #333;
+        }
+
+        .setup-instructions li {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .setup-instructions code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+            color: #d63384;
+        }
+
         @media (max-width: 768px) {
             .container {
                 padding: 20px;
@@ -370,6 +423,27 @@
 
         <p class="special-detail">✨ Lluvia de Sobres ✨</p>
 
+        <!-- INSTRUCCIONES DE CONFIGURACIÓN -->
+        <div class="setup-instructions" id="setupInstructions">
+            <h3>⚠️ Configuración Requerida de Firebase</h3>
+            <p><strong>Para que funcione el registro de invitados, sigue estos pasos:</strong></p>
+            <ol>
+                <li>Ve a <a href="https://console.firebase.google.com/" target="_blank">Firebase Console</a></li>
+                <li>Crea un nuevo proyecto (o usa uno existente)</li>
+                <li>En el menú lateral, ve a <strong>Build → Firestore Database</strong></li>
+                <li>Haz clic en "Crear base de datos" y elige modo <strong>Producción</strong></li>
+                <li>En <strong>Reglas</strong>, cambia a modo de prueba o usa estas reglas:<br>
+                    <code>allow read, write: if true;</code>
+                </li>
+                <li>Ve a <strong>Configuración del proyecto → General</strong></li>
+                <li>En "Tus apps", haz clic en el ícono <strong>&lt;/&gt;</strong> (Web)</li>
+                <li>Registra tu app y copia la configuración</li>
+                <li>Reemplaza el objeto <code>firebaseConfig</code> en este código con tu configuración</li>
+                <li>Recarga la página y ¡listo! 🎉</li>
+            </ol>
+            <p style="margin-top: 15px;"><strong>Busca en el código:</strong> <code>const firebaseConfig = {...}</code></p>
+        </div>
+
         <div class="form-section">
             <h3>Confirma tu Asistencia</h3>
             <form id="rsvpForm">
@@ -381,11 +455,10 @@
                     <label for="guestContact">WhatsApp o Email:</label>
                     <input type="text" id="guestContact" required placeholder="Ingresa tu WhatsApp o email">
                 </div>
-                <button type="submit" class="submit-btn">Confirmar Asistencia</button>
+                <button type="submit" class="submit-btn" id="submitBtn">Confirmar Asistencia</button>
             </form>
-            <div id="successMessage" class="success-message">
-                ¡Gracias por confirmar tu asistencia! Nos vemos en la fiesta 🎉
-            </div>
+            <div id="successMessage" class="success-message"></div>
+            <div id="errorMessage" class="error-message"></div>
         </div>
     </div>
 
@@ -405,128 +478,182 @@
             <div class="admin-panel">
                 <h2>Panel de Administración - Lista de Invitados</h2>
                 <p style="color: #666; margin-bottom: 20px;">Total de confirmaciones: <strong id="guestCount">0</strong></p>
-                <div id="guestList" class="guest-list"></div>
+                <div id="guestList" class="guest-list">
+                    <div class="loading">Cargando invitados...</div>
+                </div>
                 <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
             </div>
         </div>
     </div>
 
-    <script>
-        let guests = [];
-        let isLoggedIn = false;
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, addDoc, getDocs, query, orderBy, Timestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 
-        async function loadGuests() {
+        // Configuración de Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyCa8SA31kKNWLEiFFLyzMsKpT2K2NEmT78",
+            authDomain: "cumple-tatiana.firebaseapp.com",
+            projectId: "cumple-tatiana",
+            storageBucket: "cumple-tatiana.firebasestorage.app",
+            messagingSenderId: "979459556737",
+            appId: "1:979459556737:web:8d3bfda7e99a33fefd5480",
+            measurementId: "G-YRTE168TEB"
+        };
+
+        // Verificar si Firebase está configurado
+        const isConfigured = firebaseConfig.apiKey !== "TU_API_KEY";
+
+        let app, db;
+
+        if (isConfigured) {
             try {
-                const result = await window.storage.list('guest:');
-                if (result && result.keys) {
-                    guests = [];
-                    for (const key of result.keys) {
-                        try {
-                            const guestData = await window.storage.get(key);
-                            if (guestData && guestData.value) {
-                                guests.push(JSON.parse(guestData.value));
-                            }
-                        } catch (e) {
-                            console.error('Error loading guest:', e);
-                        }
-                    }
-                }
+                // Initialize Firebase
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                console.log('Firebase inicializado correctamente');
+                
+                // Ocultar instrucciones
+                document.getElementById('setupInstructions').style.display = 'none';
             } catch (error) {
-                console.log('No guests found or error loading:', error);
-                guests = [];
+                console.error('Error al inicializar Firebase:', error);
+                showError('Error al conectar con la base de datos. Verifica la configuración.');
             }
+        } else {
+            console.warn('Firebase no está configurado. Por favor configura tus credenciales.');
         }
 
+        // Función para mostrar mensajes
+        function showSuccess(message) {
+            const successMsg = document.getElementById('successMessage');
+            successMsg.textContent = message;
+            successMsg.style.display = 'block';
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+            }, 5000);
+        }
+
+        function showError(message) {
+            const errorMsg = document.getElementById('errorMessage');
+            errorMsg.textContent = message;
+            errorMsg.style.display = 'block';
+            setTimeout(() => {
+                errorMsg.style.display = 'none';
+            }, 5000);
+        }
+
+        // Manejar el formulario de confirmación
         document.getElementById('rsvpForm').addEventListener('submit', async function(e) {
             e.preventDefault();
+
+            if (!isConfigured) {
+                showError('⚠️ Firebase no está configurado. Por favor sigue las instrucciones arriba.');
+                return;
+            }
             
+            const submitBtn = document.getElementById('submitBtn');
             const name = document.getElementById('guestName').value.trim();
             const contact = document.getElementById('guestContact').value.trim();
             
             if (name && contact) {
-                const guest = {
-                    name: name,
-                    contact: contact,
-                    timestamp: new Date().toLocaleString('es-CO')
-                };
-                
                 try {
-                    const guestId = 'guest:' + Date.now();
-                    const result = await window.storage.set(guestId, JSON.stringify(guest));
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Guardando...';
+
+                    // Guardar en Firestore
+                    await addDoc(collection(db, 'guests'), {
+                        name: name,
+                        contact: contact,
+                        timestamp: Timestamp.now(),
+                        date: new Date().toLocaleString('es-CO')
+                    });
+
+                    // Limpiar formulario
+                    document.getElementById('rsvpForm').reset();
+                    showSuccess('¡Gracias por confirmar tu asistencia! Nos vemos en la fiesta 🎉');
                     
-                    if (result) {
-                        guests.push(guest);
-                        document.getElementById('rsvpForm').reset();
-                        const successMsg = document.getElementById('successMessage');
-                        successMsg.style.display = 'block';
-                        
-                        setTimeout(() => {
-                            successMsg.style.display = 'none';
-                        }, 5000);
-                    } else {
-                        alert('Error al guardar. Por favor intenta nuevamente.');
-                    }
                 } catch (error) {
-                    console.error('Error saving guest:', error);
-                    alert('Error al guardar. Por favor intenta nuevamente.');
+                    console.error('Error al guardar:', error);
+                    showError('Error al guardar. Por favor intenta nuevamente.');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Confirmar Asistencia';
                 }
             }
         });
 
-        function openLoginModal() {
+        // Funciones de login
+        window.openLoginModal = function() {
             document.getElementById('loginModal').style.display = 'flex';
             document.getElementById('loginError').textContent = '';
         }
 
-        function closeLoginModal() {
+        window.closeLoginModal = function() {
             document.getElementById('loginModal').style.display = 'none';
             document.getElementById('username').value = '';
             document.getElementById('password').value = '';
             document.getElementById('loginError').textContent = '';
         }
 
-        async function login() {
+        window.login = async function() {
             const username = document.getElementById('username').value;
             const password = document.getElementById('password').value;
             
             if (username === 'admin' && password === 'admin') {
-                isLoggedIn = true;
-                closeLoginModal();
-                await loadGuests();
-                showAdminPanel();
+                window.closeLoginModal();
+                await showAdminPanel();
             } else {
                 document.getElementById('loginError').textContent = '❌ Usuario o contraseña incorrectos';
             }
         }
 
-        function showAdminPanel() {
+        async function showAdminPanel() {
+            if (!isConfigured) {
+                alert('⚠️ Firebase no está configurado. Por favor sigue las instrucciones en la página.');
+                return;
+            }
+
             const guestList = document.getElementById('guestList');
             const guestCount = document.getElementById('guestCount');
             
-            guestCount.textContent = guests.length;
-            
-            if (guests.length === 0) {
-                guestList.innerHTML = '<p style="text-align: center; color: #666;">No hay invitados confirmados aún.</p>';
-            } else {
-                guestList.innerHTML = guests.map((guest, index) => `
-                    <div class="guest-item">
-                        <strong>Invitado #${index + 1}</strong><br>
-                        <strong>Nombre:</strong> ${guest.name}<br>
-                        <strong>Contacto:</strong> ${guest.contact}<br>
-                        <strong>Confirmado:</strong> ${guest.timestamp}
-                    </div>
-                `).join('');
-            }
-            
+            guestList.innerHTML = '<div class="loading">Cargando invitados...</div>';
             document.getElementById('adminModal').style.display = 'flex';
+
+            try {
+                // Obtener todos los invitados ordenados por fecha
+                const q = query(collection(db, 'guests'), orderBy('timestamp', 'desc'));
+                const querySnapshot = await getDocs(q);
+                
+                const guests = [];
+                querySnapshot.forEach((doc) => {
+                    guests.push({ id: doc.id, ...doc.data() });
+                });
+
+                guestCount.textContent = guests.length;
+                
+                if (guests.length === 0) {
+                    guestList.innerHTML = '<p style="text-align: center; color: #666;">No hay invitados confirmados aún.</p>';
+                } else {
+                    guestList.innerHTML = guests.map((guest, index) => `
+                        <div class="guest-item">
+                            <strong>Invitado #${index + 1}</strong><br>
+                            <strong>Nombre:</strong> ${guest.name}<br>
+                            <strong>Contacto:</strong> ${guest.contact}<br>
+                            <strong>Confirmado:</strong> ${guest.date}
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error al cargar invitados:', error);
+                guestList.innerHTML = '<p style="text-align: center; color: #f44336;">Error al cargar los invitados. Por favor intenta nuevamente.</p>';
+            }
         }
 
-        function logout() {
-            isLoggedIn = false;
+        window.logout = function() {
             document.getElementById('adminModal').style.display = 'none';
         }
-
-        loadGuests();
     </script>
 </body>
 </html>
